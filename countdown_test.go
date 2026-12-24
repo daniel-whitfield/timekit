@@ -50,6 +50,28 @@ func TestCountdownExpired(t *testing.T) {
 	}
 }
 
+func TestUnitString(t *testing.T) {
+	if UnitMinute.String() != "minute" || UnitHour.String() != "hour" || UnitDay.String() != "day" {
+		t.Error("unexpected unit names")
+	}
+}
+
+func TestIsExpired(t *testing.T) {
+	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
+	if IsExpired(now.Add(time.Hour), now) {
+		t.Error("IsExpired(future) = true, want false")
+	}
+	if !IsExpired(now.Add(-time.Hour), now) {
+		t.Error("IsExpired(past) = false, want true")
+	}
+	if !IsExpired(now, now) {
+		t.Error("IsExpired(now, now) = false, want true")
+	}
+	if !IsExpired(time.Time{}, now) {
+		t.Error("IsExpired(zero, now) = false, want true")
+	}
+}
+
 func TestCountdownZeroTime(t *testing.T) {
 	now := time.Date(2026, 12, 24, 12, 0, 0, 0, time.UTC)
 	if _, _, err := Countdown(time.Time{}, now); !errors.Is(err, ErrZeroTime) {

@@ -12,6 +12,24 @@ const (
 	UnitDay
 )
 
+// String returns the unit name: "minute", "hour" or "day".
+func (u Unit) String() string {
+	switch u {
+	case UnitHour:
+		return "hour"
+	case UnitDay:
+		return "day"
+	default:
+		return "minute"
+	}
+}
+
+// IsExpired reports whether expiry is not after now. A zero expiry counts
+// as expired.
+func IsExpired(expiry, now time.Time) bool {
+	return !expiry.After(now)
+}
+
 // Countdown reports the time between now and expiry as a whole number of
 // units, rounded up: the returned value never underestimates what is left.
 // Less than an hour returns minutes (at least 1); up to a day returns hours

@@ -1,6 +1,7 @@
 package timekit
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -22,6 +23,33 @@ func TestHumanDuration(t *testing.T) {
 		if got := HumanDuration(c.in); got != c.want {
 			t.Errorf("HumanDuration(%v) = %q, want %q", c.in, got, c.want)
 		}
+	}
+}
+
+func TestFormatClock(t *testing.T) {
+	cases := []struct {
+		in   time.Duration
+		want string
+	}{
+		{0, "00:00:00"},
+		{45 * time.Second, "00:00:45"},
+		{90 * time.Second, "00:01:30"},
+		{90500 * time.Millisecond, "00:01:30"},
+		{2*time.Hour + 5*time.Minute + 9*time.Second, "02:05:09"},
+		{26*time.Hour + 5*time.Minute + 9*time.Second, "26:05:09"},
+	}
+	for _, c := range cases {
+		got, err := FormatClock(c.in)
+		if err != nil {
+			t.Errorf("FormatClock(%v): %v", c.in, err)
+			continue
+		}
+		if got != c.want {
+			t.Errorf("FormatClock(%v) = %q, want %q", c.in, got, c.want)
+		}
+	}
+	if _, err := FormatClock(-time.Second); !errors.Is(err, ErrNegativeDuration) {
+		t.Errorf("FormatClock(-1s) err = %v, want ErrNegativeDuration", err)
 	}
 }
 
